@@ -155,8 +155,9 @@ function wRender(){const st=wSteps(),k=st[wStep],n=st.length,dots=`<div class="w
  <div class="acts"><button type="button" id="wlnx">${wReplay?'Next':'Get started'}</button><button type="button" class="g" id="wlsk">${wReplay?'Close':'Skip for now'}</button></div>`;
  else if(k==1)b=`<h1 id="wlt" tabindex="-1">Set up your money</h1><p class="lead">You can change any of this later.</p>
  <label for="wcur">Currency</label><select id="wcur">${CUR.map(c=>`<option ${c==S.cur?'selected':''}>${c}</option>`).join('')}</select>
- <label for="wan">Your first account</label><input id="wan" maxlength="20" value="${esc(S.acc[0]?S.acc[0].n:'Cash')}" autocomplete="off"><div class="note">For example Cash, GTBank or Opay. You can add more accounts later.</div>
- <label for="wao">How much is in it right now?</label><input id="wao" type="number" inputmode="decimal" step="any" placeholder="0" value="${S.acc[0]&&S.acc[0].o?S.acc[0].o:''}">
+ <label for="wan">Your first account (required)</label><input id="wan" maxlength="20" required placeholder="e.g. Cash, GTBank, Opay" value="${esc(S.acc[0]&&S.acc[0].n!=='Cash'?S.acc[0].n:'')}" autocomplete="off"><div class="note">For example Cash, GTBank or Opay. You can add more accounts later.</div>
+ <label for="wao">How much is in it right now? (required)</label><input id="wao" type="number" inputmode="decimal" step="any" required placeholder="Enter 0 if it is empty" value="${S.acc[0]&&S.acc[0].o?S.acc[0].o:''}">
+ <div class="note" id="wer" role="alert" style="color:var(--bad);min-height:1.2em"></div>
  <div class="acts"><button type="button" id="wlnx">Continue</button><button type="button" class="g" id="wlbk">Back</button></div>`;
  else b=`<h1 id="wlt" tabindex="-1">${wReplay?'Quick tips':"You're all set"}</h1><p class="lead">Here is how to get the most from it.</p>
  <ul class="pts"><li><span class="ic">➕</span><span><b>Add spending on Home.</b><br><span class="mut">Use Quick add for things you buy often, like bus fare or airtime.</span></span></li>
@@ -165,7 +166,9 @@ function wRender(){const st=wSteps(),k=st[wStep],n=st.length,dots=`<div class="w
  <div class="acts"><button type="button" id="wlnx">${wReplay?'Done':'Add my first transaction'}</button>${wReplay?'':'<button type="button" class="g" id="wlsk">Look around</button>'}<button type="button" class="g" id="wlbk">Back</button></div>`;
  $('wlc').innerHTML=dots+b;
  const nx=$('wlnx'),sk=$('wlsk'),bk=$('wlbk');
- nx.onclick=()=>{if(k==1){const nm=($('wan').value||'').trim().replace(/\s+/g,' ').slice(0,20)||'Cash',o=parseFloat($('wao').value);
+ nx.onclick=()=>{if(k==1){const nm=($('wan').value||'').trim().replace(/\s+/g,' ').slice(0,20),raw=($('wao').value||'').trim(),o=parseFloat(raw),er=$('wer');
+   if(!nm){er.textContent='Enter a name for your first account.';$('wan').focus();return}
+   if(raw===''||!isFinite(o)){er.textContent='Enter how much is in it right now. Use 0 if it is empty.';$('wao').focus();return}
    if(!S.m.length&&S.acc.length){S.cur=$('wcur').value;S.acc[0].n=nm;S.acc[0].o=isFinite(o)?o:0;$('cur').innerHTML=CUR.map(c=>`<option ${c==S.cur?'selected':''}>${c}</option>`).join('');save()}}
   if(wStep<n-1){wStep++;wRender()}else wDone(!wReplay)};
  if(sk)sk.onclick=()=>wDone(false);if(bk)bk.onclick=()=>{wStep--;wRender()};
